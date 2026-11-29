@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /news.html
+Disallow: /video-room/
+Disallow: /webauth.html
 
 Sitemap: https://aicaster.pages.dev/sitemap.xml
