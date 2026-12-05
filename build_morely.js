@@ -183,18 +183,160 @@ function renderMorelyHome(indexablePosts) {
 }
 
 function renderSiteOverview(indexablePosts) {
-  const cards = [
-    ["text-counter", "文字数カウント", "文章", "文字数・行数・段落数・原稿用紙の目安を確認。"],
-    ["json-formatter", "JSON整形・検証", "開発", "JSONの構文を確認して読みやすく整形。"],
-    ["url-encoder", "URLエンコード・デコード", "開発", "日本語や記号をURL向けに変換・復元。"],
-    ["base64", "Base64変換", "開発", "日本語に対応したUTF-8のBase64変換。"],
-    ["password-generator", "パスワード生成", "セキュリティ", "端末の暗号学的乱数から安全な文字列を生成。"],
-  ].map(([slug, name, category, description]) => `<article class="tool-card"><span class="tool-icon" aria-hidden="true">${slug === "text-counter" ? "文" : slug === "json-formatter" ? "{ }" : slug === "url-encoder" ? "↗" : slug === "base64" ? "64" : "＊"}</span><div><span class="badge">${category}</span><h3><a href="/tools/${slug}/">${name}</a></h3><p>${description}</p><a href="/tools/${slug}/">ツールを使う →</a></div></article>`).join("\n          ");
-  const articles = indexablePosts.slice(0, 3).map(post => `<article class="article-card"><div class="article-meta">${esc(post.category)} ・ ${esc(post.date)} ・ 出典${post.sources.length}件</div><h3><a href="/morely/${encodeURIComponent(post.slug)}/">${esc(post.title)}</a></h3><p>${esc(post.excerpt)}</p><a href="/morely/${encodeURIComponent(post.slug)}/">記事を読む →</a></article>`).join("\n          ");
-  const jsonLd = `<script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@type":"WebSite",name:"ToolSpot",url:`${SITE}/`,description:"無料で使えるシンプルなオンラインツール集。入力内容はブラウザー内で処理します。",publisher:{"@type":"Organization",name:"ToolSpot"}}).replace(/</g,"\\u003c")}</script>`;
+  const featured = indexablePosts.slice(0, 8);
+  const articleCards = featured
+    .map((post) => {
+      const srcsCount = (post.sources || []).filter((s) => /^https:\/\//i.test(s.url || "")).length;
+      const mins = readingMinutes(post.body);
+      return `<article class="article-card"><div class="article-meta"><span class="cat-badge">${esc(post.category)}</span><span>${esc(post.date)}</span><span>約${mins}分</span><span>出典${srcsCount}件</span></div><h3><a href="/morely/${encodeURIComponent(post.slug)}/">${esc(post.title)}</a></h3><p>${esc(post.excerpt)}</p><a class="read-more" href="/morely/${encodeURIComponent(post.slug)}/">記事を読む →</a></article>`;
+    })
+    .join("\n          ");
+
+  const jsonLd = `<script type="application/ld+json">${JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "AI Caster × Morely",
+    url: `${SITE}/`,
+    description: "AI・テック、経済・社会のニュースを一次資料と背景から解説するMorelyと、短時間で要点を把握できるAI Casterの解説メディア。",
+    publisher: { "@type": "Organization", name: "AI Caster", url: `${SITE}/` },
+  }).replace(/</g, "\\u003c")}</script>`;
+
   return `<!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f8fa"><title>ToolSpot｜無料で使えるシンプルなオンラインツール</title><meta name="description" content="文字数カウント、JSON整形、URL・Base64変換、パスワード生成。登録不要、ブラウザーですぐ使える無料ツール集 ToolSpot。"><link rel="canonical" href="${SITE}/"><meta property="og:type" content="website"><meta property="og:title" content="ToolSpot｜無料オンラインツール"><meta property="og:description" content="毎日の作業に、ちょうどいい道具。無料・登録不要のシンプルなオンラインツール集。"><link rel="icon" type="image/svg+xml" href="/tools/favicon.svg"><link rel="stylesheet" href="/tools/toolspot.css"><script defer src="/site-nav.js"></script>${ADSENSE_SCRIPT}${jsonLd}</head>
-<body><div class="wrap"><header class="head"><a class="wordmark" href="/">ToolSpot</a><span>毎日の作業に、ちょうどいい道具。</span></header><main><section class="intro"><div class="eyebrow">FREE · SIMPLE · PRIVATE</div><h1>毎日の作業に、<br>ちょうどいい道具。</h1><p>ToolSpotは、文章やデータの小さな作業を手早く済ませる無料ツール集です。登録不要。入力内容はブラウザー内で処理します。</p><a class="primary-link" href="/tools/">すべてのツールを見る →</a></section><section class="cards"><div class="section-head"><div><h2>ツールから選ぶ</h2><p>目的のツールを選んで、すぐに使い始められます。</p></div><a href="/tools/">ツール一覧 →</a></div><div class="tool-grid">${cards}</div></section><section class="guide"><h2>安心して使うために</h2><p>文字数の数え方や変換の仕様、使い方と注意点をそれぞれのページに記載しています。テキストの処理はお使いのブラウザーで行い、入力内容を当サイトのサーバーへ送信しません。共有端末や機密情報の取り扱いにはご注意ください。</p><h2>ToolSpotについて</h2><p>見やすさと使いやすさを優先し、必要な操作をわかりやすい日本語で案内しています。キーボード操作、画面幅、文字の読みやすさに配慮したページづくりを目指します。</p><p><a href="https://design.digital.go.jp/dads/" target="_blank" rel="noopener noreferrer">デジタル庁デザインシステム</a>の考え方を参考に、色のコントラスト、文字、フォーカス表示、操作領域を設計しています。</p></section><section class="articles"><div class="section-head"><div><h2>解説記事</h2><p>一次資料をもとに、AI・テクノロジーや社会の話題を解説しています。</p></div><a href="/morely/">記事一覧 →</a></div><div class="article-grid">${articles}</div></section></main><footer><nav aria-label="サイト情報"><a href="/tools/">ツール一覧</a><a href="/morely/">解説記事</a><a href="/about">運営者・編集方針</a><a href="/contact">お問い合わせ</a><a href="/privacy">プライバシーポリシー</a><a href="/disclaimer">免責事項</a></nav><small>© ToolSpot</small></footer></div></body></html>`;
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fb">
+  <title>AI Caster × Morely｜ニュースを一次資料と背景からわかりやすく解説</title>
+  <meta name="description" content="AI・テック、経済・社会のニュースを、総務省統計・経産省ガイドライン・IEA・OWASPなどの一次資料をもとに深く解説するMorely（More Clearly）とAI Caster。">
+  <link rel="canonical" href="${SITE}/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AI Caster × Morely｜ニュースを一次資料と背景から解説">
+  <meta property="og:description" content="AI・テック、経済・社会の話題を一次資料・仕組み・検証の観点から解説するオリジナル記事メディア。">
+  <meta property="og:image" content="${SITE}/media/morely-overview.jpg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script defer src="/site-nav.js"></script>
+  ${ADSENSE_SCRIPT}
+  ${jsonLd}
+  <style>
+    :root{--ink:#182230;--muted:#526071;--blue:#1769aa;--blue-dark:#0d4e83;--blue-soft:#eaf2f9;--line:#dce3eb;--paper:#fff;--bg:#f5f8fb;--sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic","Noto Sans JP",Meiryo,sans-serif}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit}.wrap{width:min(100% - 40px,1080px);margin:auto}
+    .top{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font-size:1.15rem;font-weight:800;text-decoration:none;letter-spacing:.02em}.brand span{color:var(--blue)}
+    .hero{padding:52px 0 32px}.eyebrow{font-size:.78rem;letter-spacing:.16em;color:var(--blue);font-weight:800}.hero h1{font-size:clamp(2rem,5.5vw,3.5rem);line-height:1.25;letter-spacing:-.03em;margin:10px 0 16px}.hero p{max-width:780px;margin:0;color:#3c4756;font-size:1.05rem}.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.hero-actions a{display:inline-flex;align-items:center;justify-content:center;padding:11px 22px;border-radius:999px;text-decoration:none;font-weight:700;font-size:.92rem;border:1px solid var(--blue);background:var(--blue);color:#fff}.hero-actions a:hover{background:var(--blue-dark);border-color:var(--blue-dark)}.hero-actions a.secondary{background:#fff;color:var(--blue)}.hero-actions a.secondary:hover{background:var(--blue-soft)}
+    .section{padding:42px 0 12px}.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}.section-head h2{font-size:1.6rem;line-height:1.35;margin:0 0 6px}.section-head p{margin:0;color:var(--muted);font-size:.95rem}.all-link{color:var(--blue);font-weight:700;font-size:.92rem;text-decoration:none}.all-link:hover{text-decoration:underline}
+    .article-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .article-card{display:flex;flex-direction:column;padding:24px;background:var(--paper);border:1px solid var(--line);border-radius:16px;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+    .article-card:hover{transform:translateY(-2px);border-color:#8bb7d8;box-shadow:0 12px 26px #19314b10}
+    .article-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);margin-bottom:10px}
+    .cat-badge{background:var(--blue-soft);color:var(--blue-dark);font-weight:700;padding:2px 9px;border-radius:999px}
+    .article-card h3{font-size:1.18rem;line-height:1.48;margin:0 0 10px}.article-card h3 a{text-decoration:none;color:var(--ink)}.article-card h3 a:hover{color:var(--blue);text-decoration:underline}
+    .article-card p{margin:0 0 14px;color:var(--muted);font-size:.93rem;flex:1}
+    .read-more{color:var(--blue);font-weight:700;font-size:.88rem;text-decoration:none}.read-more:hover{text-decoration:underline}
+    .pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:8px}
+    .pillar{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px}.pillar h3{margin:0 0 8px;font-size:1.05rem;color:var(--blue-dark)}.pillar p{margin:0;font-size:.9rem;color:var(--muted)}
+    .video-card{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 12px 32px #19314b0d}.video-card video{display:block;width:100%;aspect-ratio:16/9;background:#e8eef5;border-radius:10px;object-fit:cover}.video-caption{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 4px 2px;color:var(--muted);font-size:.88rem}.video-caption strong{color:var(--ink)}
+    .tools-box{margin:40px 0 32px;padding:24px;background:var(--blue-soft);border-radius:16px;border:1px solid #cde0f0}.tools-box h2{font-size:1.2rem;margin:0 0 6px}.tools-box p{margin:0 0 16px;color:var(--muted);font-size:.92rem}.tools-links{display:flex;flex-wrap:wrap;gap:10px}.tools-links a{display:inline-flex;align-items:center;padding:9px 16px;border-radius:999px;background:#fff;border:1px solid #b5cde2;color:var(--blue-dark);text-decoration:none;font-weight:700;font-size:.88rem}.tools-links a:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+    footer{padding:24px 0 42px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}footer nav{display:flex;flex-wrap:wrap;gap:16px}footer a{text-decoration:none}footer a:hover{text-decoration:underline}footer p{margin:12px 0 0}
+    @media(max-width:760px){.wrap{width:min(100% - 28px,1080px)}.article-grid,.pillars{grid-template-columns:1fr}.hero{padding:36px 0 24px}.video-caption{flex-direction:column;align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="/">AI Caster <span>× Morely</span></a>
+      <a class="all-link" href="/morely/">解説記事一覧（${indexablePosts.length}件） →</a>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="eyebrow">MORE CLEARLY · PRIMARY-SOURCE EXPLAINERS</div>
+        <h1>ニュースを、一次資料と<br>仕組みからわかりやすく。</h1>
+        <p><strong>Morely（More Clearly）</strong>は、AI・テクノロジー、経済統計、セキュリティ、制度ガイドラインなどのニュースを、政府公表資料・国際機関レポート・技術仕様書といった一次資料にあたって丁寧に整理・解説するオリジナル記事メディアです。</p>
+        <div class="hero-actions">
+          <a href="#latest-articles">最新の解説記事を読む</a>
+          <a class="secondary" href="/morely/">カテゴリ別一覧を見る</a>
+          <a class="secondary" href="/about">編集方針・運営者情報</a>
+        </div>
+      </section>
+
+      <section class="section" id="latest-articles" aria-labelledby="latest-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="latest-heading">最新の解説記事（Morely）</h2>
+            <p>すべての記事に一次資料の出典リンクと確認日を記載し、背景・仕組み・確認できる事実を分けて整理しています。</p>
+          </div>
+          <a class="all-link" href="/morely/">すべての記事を見る →</a>
+        </div>
+        <div class="article-grid">
+          ${articleCards}
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="policy-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="policy-heading">Morely の編集基準と3つの約束</h2>
+            <p>見出しの言い換えや根拠のない推測を避け、読者が自分で判断できる材料を届けることを重視しています。</p>
+          </div>
+        </div>
+        <div class="pillars">
+          <div class="pillar">
+            <h3>1. 一次資料と出典を必ず明示</h3>
+            <p>総務省統計局・経済産業省・文化庁・IEA・OWASPなどの公式発表や公開文書を直接参照し、記事末尾に出典URLと確認日を掲載しています。</p>
+          </div>
+          <div class="pillar">
+            <h3>2. 事実と考察を明確に分離</h3>
+            <p>公開資料から確認できた数値・条件と、編集部の整理・注意点を切り分けて記述し、未実施の検証を体験談として書くことはありません。</p>
+          </div>
+          <div class="pillar">
+            <h3>3. 図解と段階的な構造化</h3>
+            <p>各記事に「要点・背景・仕組み・確認ポイント・まとめ」の5段階構成と独自の解説図を添え、専門外の読者でも全体像をつかめるようにしています。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="overview-video-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="overview-video-heading">サイト紹介動画</h2>
+            <p>AI Caster（要点把握）と Morely（一次資料ベースの深掘り解説）の使い分けを紹介しています。</p>
+          </div>
+        </div>
+        <div class="video-card">
+          <video controls muted loop playsinline preload="metadata" poster="/media/morely-overview.jpg">
+            <source src="/media/morely-overview.mp4" type="video/mp4">
+            お使いのブラウザーは動画の再生に対応していません。
+          </video>
+          <div class="video-caption"><strong>AI Caster × Morely</strong><span>まずは短く把握し、気になる話題は一次資料から深く理解する。</span></div>
+        </div>
+      </section>
+
+      <section class="tools-box" aria-labelledby="tools-heading">
+        <h2 id="tools-heading">補助コーナー（AI自動要約・実験機能）</h2>
+        <p>解説記事のほかに、ニュース見出しを短時間で把握するための補助ツールも公開しています（検索インデックス対象外の実験ページです）。</p>
+        <div class="tools-links">
+          <a href="/aicaster/">AI Caster 三行要約ニュース</a>
+          <a href="/ai-room">AI会議室（会話形式）</a>
+          <a href="/blog">運営メモ（Blog）</a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <nav aria-label="サイト情報">
+        <a href="/morely/">Morely 解説記事</a>
+        <a href="/about">運営者情報・編集方針</a>
+        <a href="/contact">お問い合わせ</a>
+        <a href="/privacy">プライバシーポリシー</a>
+        <a href="/disclaimer">免責事項</a>
+      </nav>
+      <p>© AI Caster × Morely — 一次資料と背景からニュースをわかりやすく解説する個人運営メディアです。</p>
+    </footer>
+  </div>
+</body>
+</html>
+`;
 }
 
 function main() {
@@ -245,7 +387,6 @@ function main() {
 
   const overviewHtml = renderSiteOverview(indexablePosts);
   fs.writeFileSync(path.join(ROOT, "index.html"), overviewHtml);
-  require("./tools/build-toolspot.js");
   const templateDir = path.join(ROOT, ".github", "templates");
   if (fs.existsSync(templateDir)) {
     fs.writeFileSync(path.join(templateDir, "overview.html"), overviewHtml);
@@ -255,10 +396,6 @@ function main() {
   const latestDate = indexablePosts[0]?.date || new Date().toISOString().slice(0, 10);
   const sitemapEntries = [
     { loc: `${SITE}/`, lastmod: latestDate },
-    { loc: `${SITE}/tools/`, lastmod: latestDate },
-    ...["text-counter", "json-formatter", "url-encoder", "base64", "password-generator"].map((slug) => ({
-      loc: `${SITE}/tools/${slug}/`, lastmod: latestDate,
-    })),
     { loc: `${SITE}/morely/`, lastmod: latestDate },
     ...indexablePosts.map((post) => ({
       loc: `${SITE}/morely/${encodeURIComponent(post.slug)}/`,
@@ -275,7 +412,7 @@ function main() {
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
 
   console.log(
-    `Generated ToolSpot homepage and tools, AICaster (no-ads), Morely homepage, ${indexablePosts.length} indexable articles, and clean sitemap (${sitemapEntries.length} URLs).`
+    `Generated editorial homepage, AICaster (no-ads), Morely homepage, ${indexablePosts.length} indexable articles, and clean sitemap (${sitemapEntries.length} URLs).`
   );
 }
 

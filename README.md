@@ -1,13 +1,10 @@
-# ToolSpot / Aicaster
+# Aicaster
 
-ToolSpotは、無料で使えるブラウザー内処理のオンラインツール集です。AI Casterのニュース要約とMorelyの解説記事も掲載しています。HTMLとJSONをGitHubで管理し、Cloudflare Pagesから公開します。
+AIのニュースを読みやすく紹介する静的サイトです。HTMLとJSONのファイルをGitHubで管理し、Cloudflare Pagesから公開します。
 
 ## 公開・更新
 
-- `index.html`: ToolSpotのトップページ。ツール集、Morelyの記事、運営情報を案内します。
-- `tools/index.html`: ツール一覧。
-- `tools/build-toolspot.js`: 文字数カウント、JSON整形、URL変換、Base64、パスワード生成ページを作成します。
-- `tools/toolspot.css`: ToolSpot共通スタイル。
+- `index.html`: AI CasterとMorelyを案内するサイト概要ページ。
 - `aicaster/index.html`: 三行要約を中心にした従来のAICasterページ（noindex）。
 - `morely/index.html`: Morelyの記事トップ。記事一覧を初期HTMLに出力します。
 - `media/morely-overview.mp4`: サイト概要ページの紹介動画。
@@ -28,7 +25,7 @@ ToolSpotは、無料で使えるブラウザー内処理のオンラインツー
 - `.github/workflows/update-news.yml`: 毎日06:00（日本時間）のニュース更新と、InfinityFreeへの任意デプロイ
 - `.github/workflows/update-ai-room.yml`: 毎時17分（日本時間）の会議更新と、InfinityFreeへの任意デプロイ
 
-GitHubの`main`ブランチをCloudflare Pagesに接続しています。ファイルを更新して`main`へ反映すると、自動でサイトが再公開されます。`news.json`が更新された場合も同じように反映されます。Morely記事はGitHub投稿処理で静的HTMLに生成してコミットします。ToolSpotは `/` と `/tools/`、各ツールは `/tools/<ツール名>/`、三行要約は `/aicaster/`、Morelyは `/morely/` で公開します。Morelyの記事更新で実行するビルド処理もToolSpotのページを生成します。Cloudflare Pagesのビルドコマンドは不要で、公開ディレクトリはリポジトリのルートです。
+GitHubの`main`ブランチをCloudflare Pagesに接続しています。ファイルを更新して`main`へ反映すると、自動でサイトが再公開されます。`news.json`が更新された場合も同じように反映されます。Morely記事はGitHub投稿処理で静的HTMLに生成してコミットします。サイト概要ページは `/`、三行要約は `/aicaster/`、Morelyは `/morely/` で公開します。Cloudflare Pagesのビルドコマンドは不要で、公開ディレクトリはリポジトリのルートです。
 
 ## ニュース自動更新
 
